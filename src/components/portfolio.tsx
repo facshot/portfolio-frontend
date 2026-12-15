@@ -122,14 +122,14 @@ function ProjectCard({
           />
         </Reveal>
       </a>
-      <div className="mt-4 flex items-baseline justify-between gap-4">
-        <h3 className="text-lg font-medium tracking-tight text-white">
-          <span className="mr-2 font-mono text-xs text-accent/80">
+      <div className="mt-4">
+        <p className="flex items-baseline justify-between gap-3 font-mono text-xs">
+          <span className="whitespace-nowrap text-accent/80">
             Nº {String(index + 1).padStart(2, "0")}
           </span>
-          {p.name}
-        </h3>
-        <span className="shrink-0 font-mono text-xs text-zinc-500">{p.kind[lang]}</span>
+          <span className="text-right text-zinc-400">{p.kind[lang]}</span>
+        </p>
+        <h3 className="mt-1 text-lg font-medium tracking-tight text-white">{p.name}</h3>
       </div>
       <p className="mt-2 max-w-prose text-sm leading-relaxed text-zinc-300">{p.summary[lang]}</p>
       <ul className="mt-3 flex flex-wrap gap-1.5">
