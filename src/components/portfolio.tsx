@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import { copy, stack } from "@/data/copy";
 import { profile, projects, type Lang, type Project } from "@/data/projects";
+import { Reveal } from "./reveal";
 
 function Arrow() {
   return (
@@ -21,6 +22,31 @@ function Arrow() {
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+function Headline({ text }: { text: string }) {
+  const words = text.split(" ");
+  const painted = words.length - 2;
+  return (
+    <h1
+      key={text}
+      aria-label={text}
+      className="mt-5 max-w-4xl text-5xl leading-[1.02] font-semibold tracking-tight text-white sm:text-7xl"
+    >
+      {words.map((w, i) => (
+        <Fragment key={i}>
+          <span aria-hidden className="word">
+            <span
+              style={{ "--d": `${150 + i * 70}ms` } as CSSProperties}
+              className={i >= painted ? "paint-text" : undefined}
+            >
+              {w}
+            </span>
+          </span>{" "}
+        </Fragment>
+      ))}
+    </h1>
   );
 }
 
@@ -53,21 +79,27 @@ function ProjectCard({
   lang,
   large,
   index,
+  delay,
 }: {
   p: Project;
   lang: Lang;
   large?: boolean;
   index: number;
+  delay: number;
 }) {
   const t = copy[lang];
   return (
-    <article className={`group/card flex flex-col ${large ? "md:col-span-2" : ""}`}>
+    <Reveal
+      as="article"
+      delay={delay}
+      className={`group/card flex flex-col rounded-2xl bg-ink/60 p-3 ring-1 ring-white/5 sm:p-4 ${large ? "md:col-span-2" : ""}`}
+    >
       <a
         href={p.live}
         target="_blank"
         rel="noreferrer"
         aria-label={`${p.name} · ${t.live}`}
-        className="relative block overflow-hidden rounded-xl border border-line bg-panel"
+        className="frame relative block overflow-hidden rounded-xl border border-line bg-panel"
       >
         <div className="flex items-center gap-1.5 border-b border-line px-3 py-2">
           <span className="size-2 rounded-full bg-zinc-700" />
@@ -77,22 +109,27 @@ function ProjectCard({
             {p.live.replace("https://", "")}
           </span>
         </div>
-        <div className="relative aspect-[16/9] overflow-hidden">
+        <Reveal variant="canvas" delay={delay + 150} className="relative aspect-[16/9] overflow-hidden">
           <Image
             src={p.image}
             alt={`${p.name}: ${p.kind[lang]}`}
             fill
             priority={index < 2}
             sizes={large ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 100vw"}
-            className="object-cover object-top transition-transform duration-500 ease-out group-hover/card:scale-[1.02]"
+            className="object-cover object-top group-hover/card:scale-[1.03]"
           />
-        </div>
+        </Reveal>
       </a>
       <div className="mt-4 flex items-baseline justify-between gap-4">
-        <h3 className="text-lg font-medium tracking-tight text-white">{p.name}</h3>
+        <h3 className="text-lg font-medium tracking-tight text-white">
+          <span className="mr-2 font-mono text-xs text-accent/80">
+            Nº {String(index + 1).padStart(2, "0")}
+          </span>
+          {p.name}
+        </h3>
         <span className="shrink-0 font-mono text-xs text-zinc-500">{p.kind[lang]}</span>
       </div>
-      <p className="mt-2 max-w-prose text-sm leading-relaxed text-zinc-400">{p.summary[lang]}</p>
+      <p className="mt-2 max-w-prose text-sm leading-relaxed text-zinc-300">{p.summary[lang]}</p>
       <ul className="mt-3 flex flex-wrap gap-1.5">
         {p.stack.map((s) => (
           <li
@@ -123,7 +160,7 @@ function ProjectCard({
           </a>
         )}
       </div>
-    </article>
+    </Reveal>
   );
 }
 
@@ -164,7 +201,7 @@ export function Portfolio() {
 
   return (
     <div className="mx-auto max-w-6xl px-5 sm:px-8">
-      <header className="sticky top-0 z-10 -mx-5 flex items-center justify-between border-b border-line/60 bg-ink/80 px-5 py-4 backdrop-blur sm:-mx-8 sm:px-8">
+      <header className="sticky top-0 z-10 -mx-5 flex items-center justify-between border-b border-white/10 bg-ink/70 px-5 py-4 backdrop-blur-md sm:-mx-8 sm:px-8">
         <a href="#top" className="font-medium tracking-tight text-white">
           Facundo Amado
         </a>
@@ -183,17 +220,19 @@ export function Portfolio() {
       </header>
 
       <main id="top">
-        <section className="pt-20 pb-16 sm:pt-28 sm:pb-24">
-          <p className="font-mono text-sm text-zinc-400">
+        <section className="flex min-h-[calc(100svh-4rem)] flex-col justify-center py-20">
+          <Reveal as="p" className="font-mono text-sm text-zinc-300">
             {t.role} · {profile.location}
-          </p>
-          <h1 className="mt-5 max-w-3xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance text-white sm:text-6xl">
-            {t.headline}
-          </h1>
-          <p className="mt-6 max-w-2xl text-lg leading-relaxed text-zinc-400 text-pretty">
+          </Reveal>
+          <Headline text={t.headline} />
+          <Reveal
+            as="p"
+            delay={500}
+            className="mt-6 max-w-2xl text-lg leading-relaxed text-pretty text-zinc-300"
+          >
             {t.intro}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center gap-3">
+          </Reveal>
+          <Reveal delay={650} className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href="#work"
               className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-ink transition-opacity hover:opacity-90"
@@ -202,66 +241,98 @@ export function Portfolio() {
             </a>
             <a
               href="#contact"
-              className="rounded-full border border-line px-5 py-2.5 text-sm font-medium text-white transition-colors hover:border-zinc-500"
+              className="rounded-full border border-white/20 bg-ink/40 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:border-white/50"
             >
               {t.contactMe}
             </a>
-          </div>
-          <p className="mt-10 inline-flex items-center gap-2 text-sm text-zinc-400">
+          </Reveal>
+          <Reveal
+            as="p"
+            delay={800}
+            className="mt-10 inline-flex items-center gap-2 self-start text-sm text-zinc-300"
+          >
             <span className="relative flex size-2">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60 motion-reduce:hidden" />
               <span className="relative inline-flex size-2 rounded-full bg-accent" />
             </span>
             {t.status}
-          </p>
+          </Reveal>
         </section>
 
-        <section id="work" className="scroll-mt-20 border-t border-line py-16 sm:py-20">
-          <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight text-white">{t.workTitle}</h2>
-            <p className="font-mono text-xs text-zinc-500">{t.workNote}</p>
-          </div>
+        <section id="work" className="scroll-mt-20 border-t border-white/10 py-16 sm:py-24">
+          <Reveal className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              {t.workTitle}
+            </h2>
+            <p className="font-mono text-xs text-zinc-400">{t.workNote}</p>
+          </Reveal>
 
-          <div className="mt-10 grid gap-x-8 gap-y-14 md:grid-cols-3">
+          <div className="mt-10 grid gap-x-6 gap-y-8 md:grid-cols-3">
             {featured.map((p, i) => (
-              <ProjectCard key={p.slug} p={p} lang={lang} large={i === 0} index={i} />
+              <ProjectCard
+                key={p.slug}
+                p={p}
+                lang={lang}
+                large={i === 0}
+                index={i}
+                delay={i === 0 ? 0 : (i - 1) * 120}
+              />
             ))}
             {rest.map((p, i) => (
-              <ProjectCard key={p.slug} p={p} lang={lang} index={i + featured.length} />
+              <ProjectCard
+                key={p.slug}
+                p={p}
+                lang={lang}
+                index={i + featured.length}
+                delay={(i % 3) * 120}
+              />
             ))}
           </div>
         </section>
 
         <section
           id="about"
-          className="grid scroll-mt-20 gap-10 border-t border-line py-16 sm:py-20 md:grid-cols-3"
+          className="grid scroll-mt-20 gap-10 border-t border-white/10 py-16 sm:py-24 md:grid-cols-3"
         >
-          <h2 className="text-2xl font-semibold tracking-tight text-white">{t.aboutTitle}</h2>
-          <div className="space-y-4 text-zinc-300 md:col-span-2">
-            {t.about.map((para) => (
-              <p key={para} className="max-w-prose leading-relaxed">
+          <Reveal as="h2" className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+            {t.aboutTitle}
+          </Reveal>
+          <div className="space-y-4 rounded-2xl bg-ink/55 p-6 text-zinc-200 ring-1 ring-white/5 sm:p-8 md:col-span-2">
+            {t.about.map((para, i) => (
+              <Reveal as="p" key={para} delay={i * 120} className="max-w-prose leading-relaxed">
                 {para}
-              </p>
+              </Reveal>
             ))}
-            <h3 className="pt-6 font-mono text-xs tracking-wide text-zinc-500 uppercase">
-              {t.stackTitle}
-            </h3>
-            <ul className="flex flex-wrap gap-2">
-              {stack.map((s) => (
-                <li key={s} className="rounded-full border border-line px-3 py-1 text-sm text-zinc-300">
-                  {s}
-                </li>
-              ))}
-            </ul>
+            <Reveal delay={360}>
+              <h3 className="pt-6 font-mono text-xs tracking-wide text-zinc-400 uppercase">
+                {t.stackTitle}
+              </h3>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {stack.map((s) => (
+                  <li
+                    key={s}
+                    className="rounded-full border border-white/15 bg-ink/40 px-3 py-1 text-sm text-zinc-200"
+                  >
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </Reveal>
           </div>
         </section>
 
-        <section id="contact" className="scroll-mt-20 border-t border-line py-16 sm:py-24">
-          <h2 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl">
-            {t.contactTitle}
-          </h2>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-zinc-400">{t.contactText}</p>
-          <ul className="mt-8 divide-y divide-line border-y border-line">
+        <section id="contact" className="scroll-mt-20 border-t border-white/10 py-20 sm:py-32">
+          <Reveal as="h2" className="text-5xl font-semibold tracking-tight sm:text-7xl">
+            <span className="paint-text">{t.contactTitle}</span>
+          </Reveal>
+          <Reveal as="p" delay={150} className="mt-4 max-w-xl text-lg leading-relaxed text-zinc-300">
+            {t.contactText}
+          </Reveal>
+          <Reveal
+            as="ul"
+            delay={300}
+            className="mt-8 divide-y divide-white/10 rounded-2xl bg-ink/55 px-5 ring-1 ring-white/5"
+          >
             {contacts.map((c) => (
               <li key={c.label}>
                 <a
@@ -270,7 +341,7 @@ export function Portfolio() {
                   rel="noreferrer"
                   className="group flex items-center justify-between py-4 transition-colors hover:text-accent"
                 >
-                  <span className="font-mono text-xs tracking-wide text-zinc-500 uppercase">
+                  <span className="font-mono text-xs tracking-wide text-zinc-400 uppercase">
                     {c.label}
                   </span>
                   <span className="inline-flex items-center gap-2 text-white group-hover:text-accent">
@@ -279,11 +350,11 @@ export function Portfolio() {
                 </a>
               </li>
             ))}
-          </ul>
+          </Reveal>
         </section>
       </main>
 
-      <footer className="flex flex-wrap justify-between gap-2 border-t border-line py-8 font-mono text-xs text-zinc-500">
+      <footer className="flex flex-wrap justify-between gap-2 border-t border-white/10 py-8 font-mono text-xs text-zinc-400">
         <span>© 2026 Facundo Amado</span>
         <span>{t.footer}</span>
       </footer>
