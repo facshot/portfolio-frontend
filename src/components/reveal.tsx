@@ -25,11 +25,20 @@ export function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const show = () => {
+      el.dataset.shown = "";
+    };
+    // Lo que ya está en pantalla al cargar aparece enseguida.
+    const r = el.getBoundingClientRect();
+    if (r.top < window.innerHeight * 0.95 && r.bottom > 0) {
+      const id = requestAnimationFrame(show);
+      return () => cancelAnimationFrame(id);
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
           if (e.isIntersecting) {
-            el.dataset.shown = "";
+            show();
             io.disconnect();
           }
         }

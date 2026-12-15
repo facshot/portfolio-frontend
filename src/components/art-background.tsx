@@ -15,7 +15,11 @@ void main() { gl_Position = vec4(a, 0.0, 1.0); }
 `;
 
 const FRAG = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 uniform vec2 uRes;
 uniform float uTime;
 uniform float uScroll;
@@ -97,7 +101,9 @@ void main() {
   vec3 col = base;
   col = mix(col, c1, clamp(f * f * 3.2, 0.0, 1.0));
   col = mix(col, c3, clamp(length(q) * length(q) * 0.45, 0.0, 0.55));
-  col = mix(col, c2, smoothstep(0.62, 0.95, r.x) * 0.75);
+  col = mix(col, c2, smoothstep(0.5, 0.85, r.x) * 0.7);
+  // Filamentos claros, como el veteado del papel marmolado.
+  col = mix(col, c2, smoothstep(0.9, 1.0, abs(sin(f * 18.0 + r.x * 6.0))) * 0.35 * smoothstep(0.35, 0.75, f));
 
   // Vetas de pincel y algo de relieve (impasto).
   float vein = sin(f * 38.0 + r.y * 12.0);
@@ -125,6 +131,30 @@ function compile(gl: WebGLRenderingContext, type: number, src: string) {
 
 export function ArtBackground() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  // La posición del scroll también tiñe el respaldo CSS (cuando no hay WebGL).
+  useEffect(() => {
+    const root = document.documentElement;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const max = root.scrollHeight - window.innerHeight;
+      root.style.setProperty("--sp", String(max > 0 ? window.scrollY / max : 0));
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -262,7 +292,14 @@ export function ArtBackground() {
 
   return (
     <div aria-hidden className="art-bg pointer-events-none fixed inset-0 -z-10">
-      <canvas ref={canvasRef} className="art-canvas size-full" />
+      <canvas ref={canvasRef} className="art-canvas absolute inset-0 size-full" />
+      <div className="art-blobs absolute inset-0">
+        <span />
+        <span />
+        <span />
+        <span />
+        <span />
+      </div>
       <div className="art-scrim absolute inset-0" />
       <div className="art-grain absolute inset-0" />
     </div>
