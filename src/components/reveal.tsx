@@ -4,7 +4,7 @@ import { useEffect, useRef, type CSSProperties, type ElementType, type ReactNode
 
 /**
  * Muestra su contenido con un barrido tipo pincelada cuando entra en pantalla.
- * Los estilos viven en globals.css (.reveal / .reveal-canvas) y se apagan con
+ * Los estilos viven en globals.css (.reveal / .reveal-canvas / [data-fx]) y se apagan con
  * prefers-reduced-motion.
  */
 export function Reveal({
@@ -12,12 +12,17 @@ export function Reveal({
   variant = "rise",
   delay = 0,
   className = "",
+  fx,
+  bodyClassName = "",
   children,
 }: {
   as?: ElementType;
   variant?: "rise" | "canvas";
   delay?: number;
   className?: string;
+  /** Entrada propia (ver [data-fx] en globals.css). Anima un hijo, no el elemento observado. */
+  fx?: string;
+  bodyClassName?: string;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLElement>(null);
@@ -49,11 +54,21 @@ export function Reveal({
     return () => io.disconnect();
   }, []);
 
+  const style = { "--d": `${delay}ms` } as CSSProperties;
+
+  if (fx) {
+    return (
+      <Tag ref={ref} data-fx={fx} className={className} style={style}>
+        <div className={`fx-body ${bodyClassName}`}>{children}</div>
+      </Tag>
+    );
+  }
+
   return (
     <Tag
       ref={ref}
       className={`${variant === "canvas" ? "reveal-canvas" : "reveal"} ${className}`}
-      style={{ "--d": `${delay}ms` } as CSSProperties}
+      style={style}
     >
       {children}
     </Tag>

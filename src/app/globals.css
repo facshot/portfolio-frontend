@@ -16,6 +16,8 @@ html {
 }
 
 body {
+  /* Las entradas que vienen de costado no generan scroll horizontal. */
+  overflow-x: clip;
   color: #ededef;
   font-family: var(--font-geist-sans), system-ui, sans-serif;
 }
@@ -172,20 +174,220 @@ body {
 }
 
 /* Las capturas aparecen como una pincelada en diagonal y se "asientan". */
+/* La captura se "asienta" y toma color después de que entra la tarjeta. */
 .js .reveal-canvas img {
-  clip-path: polygon(0 0, 0 0, -25% 100%, 0 100%);
-  transform: scale(1.18);
+  transform: scale(1.14);
   filter: saturate(0.2) contrast(1.1);
   transition:
-    clip-path 1.3s cubic-bezier(0.7, 0, 0.2, 1) var(--d, 0ms),
     transform 1.8s cubic-bezier(0.2, 0.7, 0.1, 1) var(--d, 0ms),
-    filter 1.6s ease calc(var(--d, 0ms) + 0.2s),
+    filter 1.6s ease var(--d, 0ms),
     scale 0.5s ease-out;
 }
 .js .reveal-canvas[data-shown] img {
-  clip-path: polygon(0 0, 125% 0, 100% 100%, 0 100%);
   transform: scale(1);
   filter: none;
+}
+
+/* ---------- Una entrada distinta para cada proyecto ---------- */
+
+.js [data-fx] > .fx-body {
+  opacity: 0;
+}
+.js [data-fx][data-shown] > .fx-body {
+  opacity: 1;
+  animation-fill-mode: both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* Despiece: llega desde el fondo girando en 3D, como una pieza que se ensambla. */
+.js [data-fx="despiece"][data-shown] > .fx-body {
+  animation-name: fx-assemble;
+  animation-duration: 1.5s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+@keyframes fx-assemble {
+  from {
+    opacity: 0;
+    transform: perspective(1400px) translateY(90px) translateZ(-420px) rotateX(28deg) rotateY(-34deg);
+    filter: blur(6px);
+  }
+  55% {
+    opacity: 1;
+    filter: none;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Canela & Salvia: se abre como un telón desde el centro. */
+.js [data-fx="canela-salvia"][data-shown] > .fx-body {
+  animation-name: fx-curtain;
+  animation-duration: 1.4s;
+  animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+}
+@keyframes fx-curtain {
+  from {
+    opacity: 1;
+    clip-path: inset(0 50% 0 50% round 16px);
+    transform: scale(1.05);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-6px -6px -6px -6px round 20px);
+    transform: none;
+  }
+}
+
+/* LogiCore: entra derrapando desde la izquierda, como un camión que frena. */
+.js [data-fx="logicore"][data-shown] > .fx-body {
+  animation-name: fx-drive;
+  animation-duration: 1.2s;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes fx-drive {
+  from {
+    opacity: 0;
+    transform: translateX(-130%) skewX(-18deg);
+    filter: blur(8px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateX(5%) skewX(5deg);
+    filter: none;
+  }
+  85% {
+    transform: translateX(-1.5%) skewX(-1deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* IronPulse: un golpe seco, como una pesa que cae y rebota. */
+.js [data-fx="ironpulse"][data-shown] > .fx-body {
+  animation-name: fx-slam;
+  animation-duration: 0.95s;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+}
+@keyframes fx-slam {
+  from {
+    opacity: 0;
+    transform: scale(1.5) rotate(-4deg);
+    filter: blur(10px) brightness(2);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(0.94) rotate(0.5deg);
+    filter: none;
+  }
+  70% {
+    transform: scale(1.03);
+  }
+  85% {
+    transform: scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* RestoPro: cae como un paquete de delivery y pega dos botes. */
+.js [data-fx="restopro"][data-shown] > .fx-body {
+  animation-name: fx-drop;
+  animation-duration: 1.3s;
+}
+@keyframes fx-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-240px) rotate(-8deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  42% {
+    opacity: 1;
+    transform: translateY(0) rotate(2deg);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  60% {
+    transform: translateY(-38px) rotate(-1deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  76% {
+    transform: translateY(0) rotate(0.5deg);
+    animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+  }
+  88% {
+    transform: translateY(-10px);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* NexusCRM: crece como un gráfico de barras. */
+.js [data-fx="nexus-crm"][data-shown] > .fx-body {
+  animation-name: fx-bars;
+  animation-duration: 1.5s;
+  animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+}
+@keyframes fx-bars {
+  from {
+    opacity: 1;
+    clip-path: polygon(-2% 102%, -2.0% 102%, 11.0% 102%, 11.0% 102%, 24.0% 102%, 24.0% 102%, 37.0% 102%, 37.0% 102%, 50.0% 102%, 50.0% 102%, 63.0% 102%, 63.0% 102%, 76.0% 102%, 76.0% 102%, 89.0% 102%, 89.0% 102%, 102.0% 102%, 102% 102%);
+  }
+  55% {
+    clip-path: polygon(-2% 102%, -2.0% 62%, 11.0% 62%, 11.0% 38%, 24.0% 38%, 24.0% 74%, 37.0% 74%, 37.0% 22%, 50.0% 22%, 50.0% 55%, 63.0% 55%, 63.0% 12%, 76.0% 12%, 76.0% 44%, 89.0% 44%, 89.0% 30%, 102.0% 30%, 102% 102%);
+  }
+  to {
+    opacity: 1;
+    clip-path: polygon(-2% 102%, -2.0% -2%, 11.0% -2%, 11.0% -2%, 24.0% -2%, 24.0% -2%, 37.0% -2%, 37.0% -2%, 50.0% -2%, 50.0% -2%, 63.0% -2%, 63.0% -2%, 76.0% -2%, 76.0% -2%, 89.0% -2%, 89.0% -2%, 102.0% -2%, 102% 102%);
+  }
+}
+
+/* Vinoteca: se llena desde abajo como una copa, con un tinte de vino que se aclara. */
+.js [data-fx="vinoteca"][data-shown] > .fx-body {
+  animation-name: fx-pour;
+  animation-duration: 1.6s;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+}
+@keyframes fx-pour {
+  from {
+    opacity: 1;
+    clip-path: circle(0% at 50% 100%);
+    filter: sepia(1) hue-rotate(-40deg) saturate(3) brightness(0.6);
+  }
+  60% {
+    filter: sepia(0.4) hue-rotate(-20deg) saturate(1.5) brightness(0.85);
+  }
+  to {
+    opacity: 1;
+    clip-path: circle(150% at 50% 100%);
+    filter: none;
+  }
+}
+
+/* Kiosquin: sale de a renglones, como un ticket de la impresora. */
+.js [data-fx="kiosquin"][data-shown] > .fx-body {
+  animation-name: fx-print;
+  animation-duration: 1.4s;
+  animation-timing-function: steps(16, end);
+}
+@keyframes fx-print {
+  from {
+    opacity: 1;
+    clip-path: inset(0 0 100% 0 round 16px);
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-6px -6px -6px -6px round 20px);
+    transform: none;
+  }
 }
 
 /* Titular: cada palabra sube desde una máscara. */
@@ -229,6 +431,7 @@ body {
   }
   .js .reveal,
   .js .reveal-canvas img,
+  .js [data-fx] > .fx-body,
   .js .word > span {
     opacity: 1;
     transform: none;

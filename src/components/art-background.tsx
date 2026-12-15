@@ -260,7 +260,7 @@ export function ArtBackground() {
     };
     const onVisibility = () => {
       if (document.hidden) cancelAnimationFrame(raf);
-      else startLoop();
+      else if (!gl.isContextLost()) startLoop();
     };
     const onResize = () => {
       resize();
@@ -274,6 +274,14 @@ export function ArtBackground() {
     startLoop();
     canvas.dataset.ready = "";
 
+    // Si el navegador libera la GPU, se corta la animación y queda el respaldo CSS.
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      cancelAnimationFrame(raf);
+      delete canvas.dataset.ready;
+    };
+    canvas.addEventListener("webglcontextlost", onLost);
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     window.addEventListener("pointermove", onPointer, { passive: true });
@@ -282,6 +290,7 @@ export function ArtBackground() {
 
     return () => {
       cancelAnimationFrame(raf);
+      canvas.removeEventListener("webglcontextlost", onLost);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("pointermove", onPointer);

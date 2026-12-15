@@ -91,8 +91,10 @@ function ProjectCard({
   return (
     <Reveal
       as="article"
+      fx={p.slug}
       delay={delay}
-      className={`group/card flex flex-col rounded-2xl bg-ink/60 p-3 ring-1 ring-white/5 sm:p-4 ${large ? "md:col-span-2" : ""}`}
+      className={large ? "md:col-span-2" : undefined}
+      bodyClassName="group/card flex h-full flex-col rounded-2xl bg-ink/60 p-3 ring-1 ring-white/5 sm:p-4"
     >
       <a
         href={p.live}
@@ -109,7 +111,7 @@ function ProjectCard({
             {p.live.replace("https://", "")}
           </span>
         </div>
-        <Reveal variant="canvas" delay={delay + 150} className="relative aspect-[16/9] overflow-hidden">
+        <Reveal variant="canvas" delay={delay + 450} className="relative aspect-[16/9] overflow-hidden">
           <Image
             src={p.image}
             alt={`${p.name}: ${p.kind[lang]}`}
