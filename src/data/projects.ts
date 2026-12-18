@@ -15,6 +15,34 @@ export type Project = {
 // To add, remove or reorder pieces, edit this list. Images live in /public/work.
 export const projects: Project[] = [
   {
+    slug: "visor-arquitectonico",
+    name: "Visor Arquitectónico",
+    image: "/work/visor-arquitectonico.jpg",
+    live: "https://visor-arquitectonico.vercel.app",
+    code: "https://github.com/facshot/visor-arquitectonico",
+    featured: true,
+    kind: { en: "3D real-estate viewer", es: "Visor inmobiliario 3D" },
+    summary: {
+      en: "A navigable 3D building and its 2D floor plan, both generated from a single data model and kept in sync. Explode the floors, switch between day, sunset and night, and tap any room to see its area.",
+      es: "Un edificio 3D navegable y su plano 2D, generados desde un único modelo de datos y siempre sincronizados. Separás los pisos, cambiás entre día, atardecer y noche, y tocás cualquier ambiente para ver su superficie.",
+    },
+    stack: ["React", "TypeScript", "React Three Fiber", "Vite"],
+  },
+  {
+    slug: "varenn",
+    name: "VARENN",
+    image: "/work/varenn.jpg",
+    live: "https://varenn-six.vercel.app",
+    code: "https://github.com/facshot/varenn",
+    featured: true,
+    kind: { en: "Fashion e-commerce", es: "E-commerce de moda" },
+    summary: {
+      en: "Fashion store with a scroll-driven film on the home page and garment color changes right on the video, using a WebGL shader that keeps folds, shadows and texture.",
+      es: "Tienda de moda con un film que avanza con el scroll en la portada y cambio de color de la prenda sobre el mismo video, con un shader WebGL que conserva pliegues, sombras y textura.",
+    },
+    stack: ["Next.js", "React", "GSAP", "WebGL", "Tailwind CSS"],
+  },
+  {
     slug: "despiece",
     name: "Despiece",
     image: "/work/despiece.jpg",
@@ -33,7 +61,6 @@ export const projects: Project[] = [
     name: "Canela & Salvia",
     image: "/work/canela-salvia.jpg",
     live: "https://fatech-canela-salvia.vercel.app",
-    featured: true,
     kind: { en: "Restaurant website", es: "Sitio de restaurante" },
     summary: {
       en: "Editorial site for a Peruvian-Mediterranean restaurant with menu, table bookings, delivery and an admin panel.",
@@ -46,7 +73,6 @@ export const projects: Project[] = [
     name: "LogiCore",
     image: "/work/logicore.jpg",
     live: "https://fatech-logicore.vercel.app",
-    featured: true,
     kind: { en: "Logistics dashboard", es: "Panel de logística" },
     summary: {
       en: "Fleet and shipment control panel with a live vehicle map, activity feed and upcoming deliveries.",

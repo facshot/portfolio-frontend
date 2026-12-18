@@ -199,6 +199,66 @@ body {
   animation-delay: var(--d, 0ms);
 }
 
+/* Visor Arquitectónico: se construye de abajo hacia arriba, un piso por vez. */
+.js [data-fx="visor-arquitectonico"][data-shown] > .fx-body {
+  animation-name: fx-build;
+  animation-duration: 1.6s;
+  animation-timing-function: cubic-bezier(0.3, 0.8, 0.2, 1);
+}
+@keyframes fx-build {
+  from {
+    opacity: 1;
+    clip-path: inset(100% 0 0 0 round 16px);
+    transform: translateY(24px);
+  }
+  25% {
+    clip-path: inset(70% 0 0 0 round 16px);
+  }
+  32% {
+    clip-path: inset(66% 0 0 0 round 16px);
+  }
+  55% {
+    clip-path: inset(36% 0 0 0 round 16px);
+  }
+  62% {
+    clip-path: inset(33% 0 0 0 round 16px);
+  }
+  85% {
+    clip-path: inset(0 0 0 0 round 16px);
+    transform: none;
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-6px -6px -6px -6px round 20px);
+    transform: none;
+  }
+}
+
+/* VARENN: se abre como un plano de cine, desde la columna de video central. */
+.js [data-fx="varenn"][data-shown] > .fx-body {
+  animation-name: fx-film;
+  animation-duration: 1.6s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.15, 1);
+}
+@keyframes fx-film {
+  from {
+    opacity: 1;
+    clip-path: inset(0 34% 0 34% round 16px);
+    filter: brightness(0.15) contrast(1.2);
+    transform: scale(1.04);
+  }
+  45% {
+    clip-path: inset(0 34% 0 34% round 16px);
+    filter: brightness(0.7);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-6px -6px -6px -6px round 20px);
+    filter: none;
+    transform: none;
+  }
+}
+
 /* Despiece: llega desde el fondo girando en 3D, como una pieza que se ensambla. */
 .js [data-fx="despiece"][data-shown] > .fx-body {
   animation-name: fx-assemble;
