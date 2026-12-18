@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Claude / asistentes de IA (next dev regenera AGENTS.md)
+.claude/
+CLAUDE.md
+AGENTS.md
+.mcp.json
